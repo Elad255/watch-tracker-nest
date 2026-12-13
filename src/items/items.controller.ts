@@ -1,5 +1,7 @@
-import { Controller, Get } from '@nestjs/common';
-import { ItemsService, Item } from './items.service';
+import { Body, Controller, Get, Post } from '@nestjs/common';
+import { ItemsService } from './items.service';
+import type { Item } from './items.service';
+import { CreateItemDto } from './dto/create-item.dto';
 
 @Controller('items')
 export class ItemsController {
@@ -8,5 +10,10 @@ export class ItemsController {
   @Get()
   findAll(): Item[] {
     return this.itemsService.findAll();
+  }
+
+  @Post()
+  create(@Body() dto: CreateItemDto): Item {
+    return this.itemsService.create(dto);
   }
 }
