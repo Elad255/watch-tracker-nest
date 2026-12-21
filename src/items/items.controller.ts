@@ -4,13 +4,12 @@ import {
   Get,
   Post,
   Param,
-  ParseIntPipe,
   Patch,
   Delete,
   HttpCode,
 } from '@nestjs/common';
 import { ItemsService } from './items.service';
-import type { Item } from './items.service';
+import { Item } from './schemas/item.schema';
 import { CreateItemDto } from './dto/create-item.dto';
 import { UpdateItemDto } from './dto/update-item.dto';
 
@@ -19,31 +18,28 @@ export class ItemsController {
   constructor(private readonly itemsService: ItemsService) {}
 
   @Get()
-  findAll(): Item[] {
+  findAll(): Promise<Item[]> {
     return this.itemsService.findAll();
   }
 
   @Post()
-  create(@Body() dto: CreateItemDto): Item {
+  create(@Body() dto: CreateItemDto): Promise<Item> {
     return this.itemsService.create(dto);
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number): Item {
+  findOne(@Param('id') id: string): Promise<Item> {
     return this.itemsService.findOne(id);
   }
 
   @Patch(':id')
-  update(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdateItemDto,
-  ): Item {
+  update(@Param('id') id: string, @Body() dto: UpdateItemDto): Promise<Item> {
     return this.itemsService.update(id, dto);
   }
 
   @Delete(':id')
   @HttpCode(204)
-  remove(@Param('id', ParseIntPipe) id: number): void {
-    this.itemsService.remove(id);
+  remove(@Param('id') id: string): Promise<void> {
+    return this.itemsService.remove(id);
   }
 }
