@@ -7,20 +7,22 @@ import {
   Patch,
   Delete,
   HttpCode,
+  Query,
 } from '@nestjs/common';
-import { ItemsService } from './items.service';
+import { ItemsService, Page } from './items.service';
 import { Item } from './schemas/item.schema';
 import { CreateItemDto } from './dto/create-item.dto';
 import { UpdateItemDto } from './dto/update-item.dto';
 import { ParseObjectIdPipe } from '../common/pipes/parse-object-id.pipe';
+import { QueryItemsDto } from './dto/query-items.dto';
 
 @Controller('items')
 export class ItemsController {
   constructor(private readonly itemsService: ItemsService) {}
 
   @Get()
-  findAll(): Promise<Item[]> {
-    return this.itemsService.findAll();
+  findAll(@Query() query: QueryItemsDto): Promise<Page<Item>> {
+    return this.itemsService.findAll(query);
   }
 
   @Post()

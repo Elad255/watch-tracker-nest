@@ -4,13 +4,34 @@ import { Model } from 'mongoose';
 import { Item } from './schemas/item.schema';
 import { CreateItemDto } from './dto/create-item.dto';
 import { UpdateItemDto } from './dto/update-item.dto';
+import { QueryItemsDto } from './dto/query-items.dto';
 
+export interface Page<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pages: number;
+}
 @Injectable()
 export class ItemsService {
   constructor(@InjectModel(Item.name) private itemModel: Model<Item>) {}
 
-  async findAll(): Promise<Item[]> {
-    return this.itemModel.find().exec();
+  async findAll(query: QueryItemsDto): Promise<Page<Item>> {
+    const { status, type, page = 1, size = 10 } = query;
+
+    const filter: Record<string, string> = {};
+    if (status) filter.status = status;
+    if (type) filter.type = type;
+
+    const [items, total] = await Promise.all([
+      this.itemModel
+        .find(filter)
+        .skip((page - 1) * size)
+        .limit(size)
+        .exec(),
+      this.itemModel.countDocuments(filter).exec(),
+    ]);
+    return { items, total, page, pages: Math.ceil(total / size) };
   }
 
   async findOne(id: string): Promise<Item> {
