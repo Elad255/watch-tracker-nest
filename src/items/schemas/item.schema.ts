@@ -11,6 +11,8 @@ export class Item {
   type: string;
   @Prop({ required: true, enum: ['watching', 'finished', 'planned'] })
   status: string;
+  @Prop({ required: true })
+  ownerId: string;
 }
 
 export const ItemSchema = SchemaFactory.createForClass(Item);

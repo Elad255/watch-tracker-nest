@@ -8,6 +8,7 @@ import { JwtModule } from '@nestjs/jwt';
   imports: [
     UsersModule,
     JwtModule.register({
+      global: true,
       secret: 'dev-secret-change-me',
       signOptions: { expiresIn: '1h' },
     }),

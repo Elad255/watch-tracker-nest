@@ -16,10 +16,10 @@ export interface Page<T> {
 export class ItemsService {
   constructor(@InjectModel(Item.name) private itemModel: Model<Item>) {}
 
-  async findAll(query: QueryItemsDto): Promise<Page<Item>> {
+  async findAll(query: QueryItemsDto, ownerId: string): Promise<Page<Item>> {
     const { status, type, page = 1, size = 10 } = query;
 
-    const filter: Record<string, string> = {};
+    const filter: Record<string, string> = { ownerId };
     if (status) filter.status = status;
     if (type) filter.type = type;
 
@@ -34,21 +34,21 @@ export class ItemsService {
     return { items, total, page, pages: Math.ceil(total / size) };
   }
 
-  async findOne(id: string): Promise<Item> {
-    const item = await this.itemModel.findById(id).exec();
+  async findOne(id: string, ownerId: string): Promise<Item> {
+    const item = await this.itemModel.findOne({ _id: id, ownerId }).exec();
     if (!item) {
       throw new NotFoundException(`Item ${id} not found`);
     }
     return item;
   }
 
-  async create(dto: CreateItemDto): Promise<Item> {
-    return this.itemModel.create(dto);
+  async create(dto: CreateItemDto, ownerId: string): Promise<Item> {
+    return this.itemModel.create({ ...dto, ownerId });
   }
 
-  async update(id: string, dto: UpdateItemDto): Promise<Item> {
+  async update(id: string, dto: UpdateItemDto, ownerId: string): Promise<Item> {
     const item = await this.itemModel
-      .findByIdAndUpdate(id, dto, { new: true })
+      .findOneAndUpdate({ _id: id, ownerId }, dto, { new: true })
       .exec();
     if (!item) {
       throw new NotFoundException(`Item ${id} not found`);
@@ -56,8 +56,8 @@ export class ItemsService {
     return item;
   }
 
-  async remove(id: string): Promise<void> {
-    const item = await this.itemModel.findByIdAndDelete(id).exec();
+  async remove(id: string, ownerId: string): Promise<void> {
+    const item = await this.itemModel.findOneAndDelete({ _id: id, ownerId }).exec();
     if (!item) {
       throw new NotFoundException(`Item ${id} not found`);
     }
